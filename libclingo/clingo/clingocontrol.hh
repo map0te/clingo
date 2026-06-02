@@ -80,6 +80,8 @@ class ClaspAPIBackend : public Backend {
     void endStep() override;
     ~ClaspAPIBackend() noexcept override;
 
+    void depthBinding(uint32_t node, int depth, Potassco::Atom_t atom, const Potassco::LitSpan &condition) override;
+
   private:
     std::string str_(Symbol sym);
     Clasp::Asp::LogicProgram *prg();

@@ -151,6 +151,12 @@ Clasp::Asp::LogicProgram *ClaspAPIBackend::prg() { return ctl_.update() ? ctl_.c
 
 ClaspAPIBackend::~ClaspAPIBackend() noexcept = default;
 
+void ClaspAPIBackend::depthBinding(uint32_t node, int depth, Potassco::Atom_t atom, const Potassco::LitSpan &condition) {
+    if (auto p = prg()) {
+        p->addDepthBinding(node, depth, atom, condition);
+    }
+}
+
 // {{{1 definition of ClingoControl
 
 class ClingoControl::ControlBackend : public Output::ASPIFOutBackend {

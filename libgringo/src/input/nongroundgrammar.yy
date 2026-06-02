@@ -222,6 +222,7 @@ void NonGroundGrammar::parser::error(DefaultLocation const &l, std::string const
     CONST       "#const"
     COUNT       "#count"
     DEFINED     "#defined"
+    DEPTH       "#depth"
     DIRECTIVE   "directive"
     DOT         "."
     DOTS        ".."
@@ -477,18 +478,19 @@ rellitvec
     ;
 
 literal
-    :         TRUE                 { $$ = BUILDER.boollit(@$, true); }
-    |     NOT TRUE                 { $$ = BUILDER.boollit(@$, false); }
-    | NOT NOT TRUE                 { $$ = BUILDER.boollit(@$, true); }
-    |         FALSE                { $$ = BUILDER.boollit(@$, false); }
-    |     NOT FALSE                { $$ = BUILDER.boollit(@$, true); }
-    | NOT NOT FALSE                { $$ = BUILDER.boollit(@$, false); }
-    |         atom[a]              { $$ = BUILDER.predlit(@$, NAF::POS, $a); }
-    |     NOT atom[a]              { $$ = BUILDER.predlit(@$, NAF::NOT, $a); }
-    | NOT NOT atom[a]              { $$ = BUILDER.predlit(@$, NAF::NOTNOT, $a); }
-    |         term[l] rellitvec[r] { $$ = BUILDER.rellit(@$, NAF::POS, $l, $r); }
-    |     NOT term[l] rellitvec[r] { $$ = BUILDER.rellit(@$, NAF::NOT, $l, $r); }
-    | NOT NOT term[l] rellitvec[r] { $$ = BUILDER.rellit(@$, NAF::NOTNOT, $l, $r); }
+    :         TRUE                              { $$ = BUILDER.boollit(@$, true); }
+    |     NOT TRUE                              { $$ = BUILDER.boollit(@$, false); }
+    | NOT NOT TRUE                              { $$ = BUILDER.boollit(@$, true); }
+    |         FALSE                             { $$ = BUILDER.boollit(@$, false); }
+    |     NOT FALSE                             { $$ = BUILDER.boollit(@$, true); }
+    | NOT NOT FALSE                             { $$ = BUILDER.boollit(@$, false); }
+    |         atom[a]                           { $$ = BUILDER.predlit(@$, NAF::POS, $a); }
+    |     NOT atom[a]                           { $$ = BUILDER.predlit(@$, NAF::NOT, $a); }
+    | NOT NOT atom[a]                           { $$ = BUILDER.predlit(@$, NAF::NOTNOT, $a); }
+    |         term[l] rellitvec[r]              { $$ = BUILDER.rellit(@$, NAF::POS, $l, $r); }
+    |     NOT term[l] rellitvec[r]              { $$ = BUILDER.rellit(@$, NAF::NOT, $l, $r); }
+    | NOT NOT term[l] rellitvec[r]              { $$ = BUILDER.rellit(@$, NAF::NOTNOT, $l, $r); }
+    | DEPTH LPAREN term[a] COMMA term[d] RPAREN { $$ = BUILDER.depthlit(@$, $a, $d); }
     ;
 
 // {{{1 aggregates

@@ -406,6 +406,34 @@ void WeakConstraint::replaceDelayed(DomainData &data, LitVec &delayed) {
     Gringo::Output::replaceDelayed(data, lits_, delayed);
 }
 
+// {{{1 definition of DepthStatement
+
+DepthStatement::DepthStatement(Symbol node, int depth, Potassco::Atom_t atom)
+    : node_(node), depth_(depth), atom_(atom), uidNode_(0) {}
+
+void DepthStatement::print(PrintPlain out, char const *prefix) const {
+    out << prefix;
+    out << "#depth(" << node_ << "," << depth_ << ")";
+    out << ".\n";
+}
+
+void DepthStatement::translate(DomainData &data, Translator &trans) {
+    uidNode_ = trans.nodeUid(node_);
+    trans.output(data, *this);
+}
+
+void DepthStatement::output(DomainData &data, UBackend &out) const {
+    static_cast<void>(data);
+    Potassco::Atom_t a = atom_;
+    out->rule(Potassco::Head_t::Choice, Potassco::toSpan(&a, 1), Potassco::toSpan<Potassco::Lit_t>());
+    out->depthBinding(numeric_cast<int>(uidNode_), depth_, atom_, Potassco::toSpan<Potassco::Lit_t>());
+}
+
+void DepthStatement::replaceDelayed(DomainData &data, LitVec &delayed) {
+    static_cast<void>(data);
+    static_cast<void>(delayed);
+}
+
 // }}}
 
 // {{{1 definition of Translator

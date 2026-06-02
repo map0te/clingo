@@ -711,6 +711,83 @@ bool VoidLiteral::auxiliary() const { return true; }
 void VoidLiteral::auxiliary(bool aux) { static_cast<void>(aux); }
 
 // }}}
+// {{{ definition of DepthLiteral
+
+DepthLiteral::DepthLiteral(UTerm &&node, UTerm &&depth, bool auxiliary)
+    : node_(std::move(node)), depth_(std::move(depth)), auxiliary_(auxiliary) {}
+
+void DepthLiteral::print(std::ostream &out) const { out << "#depth(" << *node_ << "," << *depth_ << ")"; }
+DepthLiteral *DepthLiteral::clone() const {
+    return make_locatable<DepthLiteral>(loc(), get_clone(node_), get_clone(depth_), auxiliary_).release();
+}
+bool DepthLiteral::simplify(Logger &log, Projections &project, SimplifyState &state, bool positional, bool singleton) {
+    static_cast<void>(project);
+    static_cast<void>(positional);
+    static_cast<void>(singleton);
+    if (node_->simplify(state, false, false, log).update(node_, false).undefined()) {
+        return false;
+    }
+    if (depth_->simplify(state, false, false, log).update(depth_, false).undefined()) {
+        return false;
+    }
+    return true;
+}
+void DepthLiteral::collect(VarTermBoundVec &vars, bool bound) const {
+    static_cast<void>(bound);
+    node_->collect(vars, false);
+    depth_->collect(vars, false);
+}
+bool DepthLiteral::operator==(Literal const &other) const {
+    const auto *t = dynamic_cast<DepthLiteral const *>(&other);
+    return t != nullptr && is_value_equal_to(node_, t->node_) && is_value_equal_to(depth_, t->depth_) &&
+           auxiliary_ == t->auxiliary_;
+}
+void DepthLiteral::rewriteArithmetics(Term::ArithmeticsMap &arith, RelationVec &assign, AuxGen &auxGen) {
+    static_cast<void>(arith);
+    static_cast<void>(assign);
+    static_cast<void>(auxGen);
+}
+size_t DepthLiteral::hash() const { return get_value_hash(typeid(DepthLiteral).hash_code(), node_, depth_); }
+ULitVec DepthLiteral::unpool(bool head) const {
+    static_cast<void>(head);
+    ULitVec value;
+    auto f = [&](UTerm &&n, UTerm &&d) {
+        value.emplace_back(make_locatable<DepthLiteral>(loc(), std::move(n), std::move(d), auxiliary_));
+    };
+    Term::unpool(node_, depth_, Gringo::unpool, Gringo::unpool, f);
+    return value;
+}
+void DepthLiteral::toTuple(UTermVec &tuple, int &id) const {
+    VarTermBoundVec vars;
+    node_->collect(vars, false);
+    depth_->collect(vars, false);
+    tuple.emplace_back(make_locatable<ValTerm>(loc(), Symbol::createNum(id + 3)));
+    for (auto const &var : vars) {
+        tuple.emplace_back(std::unique_ptr<VarTerm>(var.first->clone()));
+    }
+    ++id;
+}
+bool DepthLiteral::hasPool(bool head) const {
+    static_cast<void>(head);
+    return node_->hasPool() || depth_->hasPool();
+}
+void DepthLiteral::replace(Defines &x) {
+    Term::replace(node_, node_->replace(x, true));
+    Term::replace(depth_, depth_->replace(x, true));
+}
+Ground::ULit DepthLiteral::toGround(DomainData &x, bool auxiliary) const {
+    static_cast<void>(auxiliary);
+    return gringo_make_unique<Ground::DepthLiteral>(x, get_clone(node_), get_clone(depth_));
+}
+ULit DepthLiteral::shift(bool negate) {
+    static_cast<void>(negate);
+    return nullptr;
+}
+UTerm DepthLiteral::headRepr() const { return nullptr; }
+bool DepthLiteral::auxiliary() const { return auxiliary_; }
+void DepthLiteral::auxiliary(bool aux) { auxiliary_ = aux; }
+
+//}}}
 
 } // namespace Input
 } // namespace Gringo

@@ -492,6 +492,12 @@ void OutputBase::endGround(Logger &log) {
     }
     delayed_.clear();
 
+    for (auto const &b : data.depthBindings()) {
+        DepthStatement stm(b.node, b.depth, b.atom);
+        output(stm);
+    }
+    data.depthBindings().clear();
+
     BackendTheoryOutput bto{data, *out_};
     data.theory().output(bto);
 

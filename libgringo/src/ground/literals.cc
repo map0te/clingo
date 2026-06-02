@@ -496,6 +496,65 @@ UIdx ProjectionLiteral::index(Context &context, BinderType type, Term::VarSet &b
     return make_index(type, bound, initialized_);
 }
 
+// {{{1 declaration of DepthMatcher
+
+class DepthMatcher : public Binder { public:
+  public:
+    DepthMatcher() = default;
+
+    IndexUpdater *getUpdater() override { return nullptr; }
+
+    void match(Logger &log) override {
+        static_cast<void>(log);
+        firstMatch_ = true;
+    }
+
+    bool next() override {
+        bool ret = firstMatch_;
+        firstMatch_ = false;
+        return ret;
+    }
+
+    void print(std::ostream &out) const override { out << "#depth"; }
+
+  private:
+    bool firstMatch_ = false;
+};
+
+// {{{1 definition of DepthLiteral
+
+DepthLiteral::DepthLiteral(DomainData &data, UTerm node, UTerm depth)
+    : data_(data), node_(std::move(node)), depth_(std::move(depth)) {}
+void DepthLiteral::print(std::ostream &out) const { out << "#depth(" << *node_ << "," << *depth_ << ")"; }
+bool DepthLiteral::isRecursive() const { return false; }
+BodyOcc *DepthLiteral::occurrence() { return nullptr; }
+void DepthLiteral::collect(VarTermBoundVec &vars) const {
+    node_->collect(vars, false);
+    depth_->collect(vars, false);
+}
+UIdx DepthLiteral::index(Context &context, BinderType type, Term::VarSet &bound) {
+    static_cast<void>(context);
+    static_cast<void>(type);
+    static_cast<void>(bound);
+    return gringo_make_unique<DepthMatcher>();
+}
+Literal::Score DepthLiteral::score(Term::VarSet const &bound, Logger &log) {
+    static_cast<void>(bound);
+    static_cast<void>(log);
+    return -1;
+}
+std::pair<Output::LiteralId, bool> DepthLiteral::toOutput(Logger &log) {
+    bool undefined;
+    Symbol nodeSymbol = node_->eval(undefined, log);
+    Symbol depthSymbol = depth_->eval(undefined, log);
+    Output::LiteralId aux = data_.newAux();
+    if (!undefined && depthSymbol.type() == SymbolType::Num) {
+        Output::DepthBindingData binding{nodeSymbol, depthSymbol.num(), aux.offset()};
+        data_.depthBindings().push_back(binding);
+    }
+    return {aux, false};
+}
+
 // }}}1
 
 } // namespace Ground

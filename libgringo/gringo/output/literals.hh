@@ -858,6 +858,12 @@ class HeadAggregateLiteral : public Literal {
 
 enum class TheoryTermType : int { Tuple = 0, List = 1, Set = 2, Function = 3, Number = 4, Symbol = 5 };
 
+struct DepthBindingData {
+  Symbol node;
+  int depth;
+  Potassco::Atom_t atom;
+};
+
 class DomainData {
     using Tuples = array_set<Symbol>;
     using Clauses = array_set<LiteralId>;
@@ -972,6 +978,8 @@ class DomainData {
     std::string elemStr(Id_t value) const;
     std::string atomStr(Id_t value) const;
 
+    std::vector<DepthBindingData>& depthBindings() { return depthBindings_; }
+
   private:
     BackendAtomVec hd_;
     BackendLitVec bd_;
@@ -985,6 +993,8 @@ class DomainData {
     Tuples tuples_;
     Formulas formulas_;
     LiteralId trueLit_;
+
+    std::vector<DepthBindingData> depthBindings_;
 };
 
 template <class M, typename... Args>

@@ -190,6 +190,24 @@ class TheoryDirective : public Statement {
     LiteralId theoryLit_;
 };
 
+// {{{1 declaration of DepthStatement
+
+class DepthStatement : public Statement {
+  public:
+    DepthStatement(Symbol node, int depth, Potassco::Atom_t atom);
+
+    void translate(DomainData &data, Translator &x) override;
+    void output(DomainData &data, UBackend &out) const override;
+    void print(PrintPlain out, char const *prefix) const override;
+    void replaceDelayed(DomainData &data, LitVec &delayed) override;
+
+  private:
+    Symbol node_;
+    int depth_;
+    Potassco::Atom_t atom_;
+    Id_t uidNode_;
+};
+
 // }}}1
 
 // Translation

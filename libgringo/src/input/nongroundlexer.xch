@@ -111,6 +111,7 @@ int NonGroundParser::lex_impl(void *pValue, Location &loc) {
         <normal> "#min"                              { return NonGroundGrammar::parser::token::MIN; }
         <normal> "#max"                              { return NonGroundGrammar::parser::token::MAX; }
         <normal> "#theory"                           { return NonGroundGrammar::parser::token::THEORY; }
+        <normal> "#depth"                            { return NonGroundGrammar::parser::token::DEPTH; }
         <normal,theory,definition> ";"               { return NonGroundGrammar::parser::token::SEM; }
         <normal> ".."                                { return NonGroundGrammar::parser::token::DOTS; }
         <normal,theory,definition> "."               { return NonGroundGrammar::parser::token::DOT; }

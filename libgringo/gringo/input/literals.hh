@@ -247,6 +247,42 @@ class VoidLiteral : public Literal {
 };
 
 // }}}
+// {{{ declaration of DepthLiteral
+
+class DepthLiteral : public Literal {
+  public:
+    DepthLiteral(UTerm &&node, UTerm &&depth, bool auxiliary = false);
+    DepthLiteral(DepthLiteral const &other) = delete;
+    DepthLiteral(DepthLiteral &&other) noexcept = default;
+    DepthLiteral &operator=(DepthLiteral const &other) = delete;
+    DepthLiteral &operator=(DepthLiteral &&other) noexcept = delete;
+    ~DepthLiteral() noexcept override = default;
+
+    void collect(VarTermBoundVec &vars, bool bound) const override;
+    void toTuple(UTermVec &tuple, int &id) const override;
+    DepthLiteral *clone() const override;
+    void print(std::ostream &out) const override;
+    bool operator==(Literal const &other) const override;
+    size_t hash() const override;
+    bool simplify(Logger &log, Projections &project, SimplifyState &state, bool positional = true,
+                  bool singleton = false) override;
+    void rewriteArithmetics(Term::ArithmeticsMap &arith, RelationVec &assign, AuxGen &auxGen) override;
+    ULitVec unpool(bool head) const override;
+    bool hasPool(bool head) const override;
+    void replace(Defines &dx) override;
+    Ground::ULit toGround(DomainData &x, bool auxiliary) const override;
+    ULit shift(bool negate) override;
+    UTerm headRepr() const override;
+    bool auxiliary() const override;
+    void auxiliary(bool aux) override;
+
+  private:
+    UTerm node_;
+    UTerm depth_;
+    bool auxiliary_;
+};
+
+// }}}
 
 } // namespace Input
 } // namespace Gringo

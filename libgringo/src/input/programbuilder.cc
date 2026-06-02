@@ -36,6 +36,14 @@
 namespace Gringo {
 namespace Input {
 
+// {{{1 default INongroundProgramBuilder methods
+LitUid INongroundProgramBuilder::depthlit(Location const &loc, TermUid node, TermUid depth) {
+    static_cast<void>(loc);
+    static_cast<void>(node);
+    static_cast<void>(depth);
+    throw std::runtime_error("'#depth' is not supported in this context");
+}
+
 // {{{1 definition of NongroundProgramBuilder
 
 NongroundProgramBuilder::NongroundProgramBuilder(Context &context, Program &prg, OutputPredicates &output_preds,
@@ -173,6 +181,10 @@ RelLitVecUid NongroundProgramBuilder::rellitvec(Location const &loc, RelLitVecUi
 LitUid NongroundProgramBuilder::rellit(Location const &loc, NAF naf, TermUid termUidLeft, RelLitVecUid vecUidRight) {
     return lits_.insert(
         make_locatable<RelationLiteral>(loc, naf, terms_.erase(termUidLeft), rellitvecs_.erase(vecUidRight)));
+}
+
+LitUid NongroundProgramBuilder::depthlit(Location const &loc, TermUid node, TermUid depth) {
+    return lits_.insert(make_locatable<DepthLiteral>(loc, terms_.erase(node), terms_.erase(depth)));
 }
 
 // {{{2 literal vectors

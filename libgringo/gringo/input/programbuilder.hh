@@ -192,6 +192,8 @@ class INongroundProgramBuilder {
     virtual bool reportComment() const = 0;
     virtual void comment(Location const &loc, String value, bool block) = 0;
 
+    virtual LitUid depthlit(Location const &loc, TermUid node, TermUid depth);
+
     // {{{2 theory atoms
 
     virtual TheoryTermUid theorytermset(Location const &loc, TheoryOptermVecUid args) = 0;
@@ -350,6 +352,7 @@ class NongroundProgramBuilder : public INongroundProgramBuilder {
         static_cast<void>(value);
         static_cast<void>(block);
     }
+    LitUid depthlit(Location const &loc, TermUid node, TermUid depth) override;
     // }}}2
     // {{{2 theory atoms
     TheoryTermUid theorytermset(Location const &loc, TheoryOptermVecUid args) override;

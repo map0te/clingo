@@ -81,6 +81,13 @@ class Backend {
     virtual void theoryAtom(Id_t atomOrZero, Id_t termId, IdSpan const &elements, Id_t op, Id_t rhs) = 0;
 
     virtual void endStep() = 0;
+
+    virtual void depthBinding(uint32_t node, int depth, Atom_t atom, LitSpan const &condition) {
+        static_cast<void>(node);
+        static_cast<void>(depth);
+        static_cast<void>(atom);
+        static_cast<void>(condition);
+    }
 };
 using UBackend = std::unique_ptr<Backend>;
 

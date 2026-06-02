@@ -155,6 +155,29 @@ class ProjectionLiteral : public PredicateLiteral {
 
 // }}}
 
+// {{{ declaration of DepthLiteral
+
+// #depth(Node, Depth)
+class DepthLiteral : public Literal {
+  public:
+    DepthLiteral(DomainData &data, UTerm node, UTerm depth);
+    void print(std::ostream &out) const override;
+    bool isRecursive() const override;
+    BodyOcc *occurrence() override;
+    void collect(VarTermBoundVec &vars) const override;
+    UIdx index(Context &context, BinderType type, Term::VarSet &bound) override;
+    std::pair<Output::LiteralId, bool> toOutput(Logger &log) override;
+    Score score(Term::VarSet const &bound, Logger &log) override;
+    bool auxiliary() const override { return false; }
+
+  private:
+    DomainData &data_;
+    UTerm node_;
+    UTerm depth_;
+};
+
+// }}}
+
 } // namespace Ground
 } // namespace Gringo
 

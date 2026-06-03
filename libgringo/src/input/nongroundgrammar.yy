@@ -227,6 +227,7 @@ void NonGroundGrammar::parser::error(DefaultLocation const &l, std::string const
     DOT         "."
     DOTS        ".."
     EDGE        "#edge"
+    ROOT        "#root"
     END         0 "<EOF>"
     EQ          "="
     EXTERNAL    "#external"
@@ -734,6 +735,12 @@ statement
 
 statement
     : EDGE LPAREN binaryargvec[args] RPAREN bodyconddot[body] { BUILDER.edge(@$, $args, $body); }
+    ;
+
+// {{{2 root (depth seed)
+
+statement
+    : ROOT LPAREN term[node] RPAREN bodyconddot[body] { BUILDER.root(@$, $node, $body); }
     ;
 
 // {{{2 heuristic

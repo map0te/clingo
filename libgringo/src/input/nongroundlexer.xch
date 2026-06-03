@@ -75,6 +75,7 @@ int NonGroundParser::lex_impl(void *pValue, Location &loc) {
         <normal> SCRIPT                              => script { return NonGroundGrammar::parser::token::SCRIPT; }
         <normal> "#include"                          { return NonGroundGrammar::parser::token::INCLUDE; }
         <normal> "#edge"                             { return NonGroundGrammar::parser::token::EDGE; }
+        <normal> "#root"                             { return NonGroundGrammar::parser::token::ROOT; }
         <normal> "#heuristic"                        { return NonGroundGrammar::parser::token::HEURISTIC; }
         <normal> "#project"                          { return NonGroundGrammar::parser::token::PROJECT; }
         <normal> "#show"                             { return NonGroundGrammar::parser::token::SHOW; }

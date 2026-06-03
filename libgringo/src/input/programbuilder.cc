@@ -43,6 +43,12 @@ LitUid INongroundProgramBuilder::depthlit(Location const &loc, TermUid node, Ter
     static_cast<void>(depth);
     throw std::runtime_error("'#depth' is not supported in this context");
 }
+void INongroundProgramBuilder::root(Location const &loc, TermUid node, BdLitVecUid body) {
+    static_cast<void>(loc);
+    static_cast<void>(node);
+    static_cast<void>(body);
+    throw std::runtime_error("'#root' is not supported in this context");
+}
 
 // {{{1 definition of NongroundProgramBuilder
 
@@ -340,6 +346,11 @@ void NongroundProgramBuilder::edge(Location const &loc, TermVecVecUid edgesUid, 
             loc, make_locatable<EdgeHeadAtom>(loc, std::move(it->front()), std::move(it->back())),
             it == last ? bodies_.erase(body) : get_clone(bodies_[body])));
     }
+}
+
+void NongroundProgramBuilder::root(Location const &loc, TermUid node, BdLitVecUid body) {
+    prg_.add(make_locatable<Statement>(loc, make_locatable<RootHeadAtom>(loc, terms_.erase(node)),
+                                       bodies_.erase(body)));
 }
 
 void NongroundProgramBuilder::heuristic(Location const &loc, TermUid termUid, BdLitVecUid body, TermUid a, TermUid b,

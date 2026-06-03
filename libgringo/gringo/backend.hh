@@ -88,6 +88,11 @@ class Backend {
         static_cast<void>(atom);
         static_cast<void>(condition);
     }
+
+    virtual void rootBinding(uint32_t node, LitSpan const &condition) {
+        static_cast<void>(node);
+        static_cast<void>(condition);
+    }
 };
 using UBackend = std::unique_ptr<Backend>;
 

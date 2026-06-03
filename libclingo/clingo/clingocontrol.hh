@@ -81,6 +81,7 @@ class ClaspAPIBackend : public Backend {
     ~ClaspAPIBackend() noexcept override;
 
     void depthBinding(uint32_t node, int depth, Potassco::Atom_t atom, const Potassco::LitSpan &condition) override;
+    void rootBinding(uint32_t node, const Potassco::LitSpan &condition) override;
 
   private:
     std::string str_(Symbol sym);

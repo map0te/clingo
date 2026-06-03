@@ -2500,6 +2500,77 @@ CreateHead EdgeHeadAtom::toGround(ToGroundArg &x, Ground::UStmVec &stms) const {
     };
 }
 
+// {{{1 definition of RootHeadAtom
+
+RootHeadAtom::RootHeadAtom(UTerm &&node) : node_(std::move(node)) {}
+
+void RootHeadAtom::print(std::ostream &out) const { out << "#root(" << *node_ << ")"; }
+
+size_t RootHeadAtom::hash() const { return get_value_hash(typeid(RootHeadAtom).hash_code(), node_); }
+
+bool RootHeadAtom::operator==(HeadAggregate const &other) const {
+    const auto *t = dynamic_cast<RootHeadAtom const *>(&other);
+    return t != nullptr && is_value_equal_to(node_, t->node_);
+}
+
+RootHeadAtom *RootHeadAtom::clone() const {
+    return make_locatable<RootHeadAtom>(loc(), get_clone(node_)).release();
+}
+
+void RootHeadAtom::unpool(UHeadAggrVec &x) {
+    for (auto &node : Gringo::unpool(node_)) {
+        x.emplace_back(make_locatable<RootHeadAtom>(loc(), std::move(node)));
+    }
+}
+
+UHeadAggr RootHeadAtom::unpoolComparison(UBodyAggrVec &body) {
+    static_cast<void>(body);
+    return nullptr;
+}
+
+void RootHeadAtom::collect(VarTermBoundVec &vars) const { node_->collect(vars, false); }
+
+UHeadAggr RootHeadAtom::rewriteAggregates(UBodyAggrVec &aggr) {
+    static_cast<void>(aggr);
+    return nullptr;
+}
+
+bool RootHeadAtom::simplify(Projections &project, SimplifyState &state, Logger &log) {
+    static_cast<void>(project);
+    return !node_->simplify(state, false, false, log).update(node_, false).undefined();
+}
+
+void RootHeadAtom::rewriteArithmetics(Term::ArithmeticsMap &arith, AuxGen &auxGen) {
+    static_cast<void>(arith);
+    static_cast<void>(auxGen);
+}
+
+void RootHeadAtom::assignLevels(AssignLevel &lvl) {
+    VarTermBoundVec vars;
+    collect(vars);
+    lvl.add(vars);
+}
+
+void RootHeadAtom::check(ChkLvlVec &levels, Logger &log) const {
+    static_cast<void>(log);
+    levels.back().current = &levels.back().dep.insertEnt();
+    VarTermBoundVec vars;
+    collect(vars);
+    addVars(levels, vars);
+}
+
+bool RootHeadAtom::hasPool() const { return node_->hasPool(); }
+
+void RootHeadAtom::replace(Defines &x) { Term::replace(node_, node_->replace(x, true)); }
+
+CreateHead RootHeadAtom::toGround(ToGroundArg &x, Ground::UStmVec &stms) const {
+    static_cast<void>(x);
+    static_cast<void>(stms);
+    return [&](Ground::ULitVec &&lits) {
+        return gringo_make_unique<Ground::RootStatement>(get_clone(node_), std::move(lits));
+    };
+}
+
 // {{{1 definition of ProjectHeadAtom
 
 ProjectHeadAtom::ProjectHeadAtom(UTerm &&atom) : atom_(std::move(atom)) {}

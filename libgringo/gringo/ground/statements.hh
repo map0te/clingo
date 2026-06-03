@@ -246,6 +246,26 @@ class EdgeStatement : public AbstractStatement {
     UTerm v_;
 };
 
+// {{{1 declaration of RootStatement
+
+class RootStatement : public AbstractStatement {
+  public:
+    RootStatement(UTerm node, ULitVec body);
+
+    // {{{2 AbstractStatement interface
+    void collectImportant(Term::VarSet &vars) override;
+    // {{{2 Printable interface
+    void print(std::ostream &out) const override;
+    // }}}2
+  private:
+    // {{{2 SolutionCallback interface
+    void report(Output::OutputBase &out, Logger &log) override;
+    void printHead(std::ostream &out) const override;
+    // }}}2
+
+    UTerm node_;
+};
+
 // {{{1 declaration of ProjectStatement
 
 class ProjectStatement : public AbstractStatement {

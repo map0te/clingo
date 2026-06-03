@@ -159,6 +159,23 @@ class EdgeStatement : public Statement {
     LitVec body_;
 };
 
+// {{{1 declaration of RootStatement
+
+class RootStatement : public Statement {
+  public:
+    RootStatement(Symbol node, LitVec body);
+
+    void replaceDelayed(DomainData &data, LitVec &delayed) override;
+    void output(DomainData &data, UBackend &out) const override;
+    void print(PrintPlain out, char const *prefix) const override;
+    void translate(DomainData &data, Translator &trans) override;
+
+  private:
+    Symbol node_;
+    Id_t uidNode_;
+    LitVec body_;
+};
+
 // {{{1 declaration of WeakConstraint
 
 class WeakConstraint : public Statement {

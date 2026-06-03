@@ -157,6 +157,12 @@ void ClaspAPIBackend::depthBinding(uint32_t node, int depth, Potassco::Atom_t at
     }
 }
 
+void ClaspAPIBackend::rootBinding(uint32_t node, const Potassco::LitSpan &condition) {
+    if (auto p = prg()) {
+        p->addRootNode(node, condition);
+    }
+}
+
 // {{{1 definition of ClingoControl
 
 class ClingoControl::ControlBackend : public Output::ASPIFOutBackend {

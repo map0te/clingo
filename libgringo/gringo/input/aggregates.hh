@@ -499,6 +499,32 @@ class EdgeHeadAtom : public HeadAggregate {
     UTerm v_;
 };
 
+// {{{1 declaration of RootHeadAtom
+
+class RootHeadAtom : public HeadAggregate {
+  public:
+    RootHeadAtom(UTerm &&node);
+
+    UHeadAggr rewriteAggregates(UBodyAggrVec &aggr) override;
+    void collect(VarTermBoundVec &vars) const override;
+    bool operator==(HeadAggregate const &other) const override;
+    void print(std::ostream &out) const override;
+    size_t hash() const override;
+    RootHeadAtom *clone() const override;
+    bool hasPool() const override;
+    void unpool(UHeadAggrVec &x) override;
+    UHeadAggr unpoolComparison(UBodyAggrVec &body) override;
+    bool simplify(Projections &project, SimplifyState &state, Logger &log) override;
+    void assignLevels(AssignLevel &lvl) override;
+    void rewriteArithmetics(Term::ArithmeticsMap &arith, AuxGen &auxGen) override;
+    void check(ChkLvlVec &levels, Logger &log) const override;
+    void replace(Defines &x) override;
+    CreateHead toGround(ToGroundArg &x, Ground::UStmVec &stms) const override;
+
+  private:
+    UTerm node_;
+};
+
 // {{{1 declaration of ProjectHeadAtom
 
 class ProjectHeadAtom : public HeadAggregate {

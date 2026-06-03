@@ -343,6 +343,39 @@ void EdgeStatement::replaceDelayed(DomainData &data, LitVec &delayed) {
     Gringo::Output::replaceDelayed(data, body_, delayed);
 }
 
+// {{{1 definition of RootStatement
+
+RootStatement::RootStatement(Symbol node, LitVec body)
+    : node_(node), uidNode_(0), body_(std::move(body)) {}
+
+void RootStatement::print(PrintPlain out, char const *prefix) const {
+    out << prefix;
+    out << "#root(" << node_ << ")";
+    if (!body_.empty()) {
+        out << ":";
+    }
+    printPlainBody(out, body_);
+    out << ".\n";
+}
+
+void RootStatement::translate(DomainData &data, Translator &trans) {
+    Gringo::Output::translate(data, trans, body_);
+    uidNode_ = trans.nodeUid(node_);
+    trans.output(data, *this);
+}
+
+void RootStatement::output(DomainData &data, UBackend &out) const {
+    BackendLitVec bd;
+    for (auto const &x : body_) {
+        bd.emplace_back(call(data, x, &Literal::uid));
+    }
+    out->rootBinding(numeric_cast<uint32_t>(uidNode_), Potassco::toSpan(bd));
+}
+
+void RootStatement::replaceDelayed(DomainData &data, LitVec &delayed) {
+    Gringo::Output::replaceDelayed(data, body_, delayed);
+}
+
 // {{{1 definition of TheoryDirective
 
 TheoryDirective::TheoryDirective(LiteralId theoryLit) : theoryLit_(theoryLit) {

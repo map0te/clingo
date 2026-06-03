@@ -691,6 +691,41 @@ void EdgeStatement::print(std::ostream &out) const {
     out << ":" << lits_ << ".";
 }
 
+// {{{1 definition of RootStatement
+
+RootStatement::RootStatement(UTerm node, ULitVec body)
+    : AbstractStatement(nullptr, nullptr, std::move(body)), node_(std::move(node)) {}
+
+void RootStatement::report(Output::OutputBase &out, Logger &log) {
+    bool undefined = false;
+    Symbol node = node_->eval(undefined, log);
+    if (undefined) {
+        GRINGO_REPORT(log, Warnings::OperationUndefined) << node_->loc() << ": info: root ignored\n";
+        return;
+    }
+    Output::LitVec &cond = out.tempLits();
+    for (auto &x : lits_) {
+        if (x->auxiliary()) {
+            continue;
+        }
+        auto lit = x->toOutput(log);
+        if (!lit.second) {
+            cond.emplace_back(lit.first);
+        }
+    }
+    Output::RootStatement rs(node, cond);
+    out.output(rs);
+}
+
+void RootStatement::collectImportant(Term::VarSet &vars) { node_->collect(vars); }
+
+void RootStatement::printHead(std::ostream &out) const { out << "#root (" << *node_ << ")"; }
+
+void RootStatement::print(std::ostream &out) const {
+    printHead(out);
+    out << ":" << lits_ << ".";
+}
+
 // {{{1 definition of ProjectStatement
 
 ProjectStatement::ProjectStatement(UTerm atom, ULitVec body)
